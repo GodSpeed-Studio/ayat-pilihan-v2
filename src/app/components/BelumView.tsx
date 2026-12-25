@@ -30,7 +30,7 @@ export default function BelumView(p: Props) {
       <TopBar onBack={p.onBack} center={<span className="section-label">{p.verse.chapterName} {p.verse.verse_key}</span>} />
 
       <h1 className="font-serif mt-6 text-[32px] font-medium leading-[1.15] tracking-[-0.6px]">
-        Belum kena? <span className="mark italic">Nggak apa-apa.</span>
+        Belum terasa pas? <span className="mark italic">Nggak apa-apa.</span>
       </h1>
       <p className="mt-3 text-base leading-normal text-[#4F483E]">
         Kadang maknanya baru terasa setelah dibaca pelan, dilihat konteksnya, atau di hari yang lain. Ayat tetap pengingat dari Allah, dan langkahmu mendekat itu yang berharga.

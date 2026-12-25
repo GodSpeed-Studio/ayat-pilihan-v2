@@ -142,9 +142,9 @@ export default function AyatView(p: Props) {
       {/* Kena di hati */}
       <section className="card-ink mt-8 px-[18px] pb-4 pt-[18px]">
         <p className="font-hand text-[22px] text-[var(--sage)]">sebelum lanjut baca…</p>
-        <h2 className="font-serif mt-0.5 text-2xl font-medium leading-[1.2] tracking-[-0.3px]">Ayat ini kena di hatimu?</h2>
+        <h2 className="font-serif mt-0.5 text-2xl font-medium leading-[1.2] tracking-[-0.3px]">Ayat ini rasanya buat kamu?</h2>
         <div className="mt-3.5 grid grid-cols-2 gap-3">
-          <button type="button" onClick={p.onKena} className="btn btn-marker">Kena banget</button>
+          <button type="button" onClick={p.onKena} className="btn btn-marker">Ini buat aku</button>
           <button type="button" onClick={p.onBelum} className="btn btn-paper">Belum cocok</button>
         </div>
         <p className="mt-3 text-[13px] leading-[1.45] text-[var(--muted)]">Ceritamu (boleh anonim) bisa jadi penguat buat orang lain yang lagi ngalamin hal sama.</p>
