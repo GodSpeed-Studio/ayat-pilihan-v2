@@ -4,16 +4,16 @@ import Link from 'next/link';
 
 export default function PrivasiPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 p-4 sm:p-8">
-      <div className="max-w-2xl w-full bg-white rounded-lg shadow-xl p-6 sm:p-10 text-left">
+    <main className="flex flex-col pt-4">
+      <div className="card-note w-full p-6 text-left">
         
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 text-center mb-6">
+        <h1 className="font-serif text-[32px] font-medium leading-tight tracking-[-0.5px] text-center mb-6">
           Kebijakan Privasi
         </h1>
 
-        <div className="prose prose-lg max-w-none text-gray-700">
+        <div className="prose max-w-none text-[#3d372f] prose-headings:font-serif prose-headings:font-medium prose-strong:text-[#1F1B16]">
           <p>
-            Terakhir diperbarui: 9 Agustus 2025
+            Terakhir diperbarui: 25 Desember 2026
           </p>
           <p>
             Kami di "Ayat Pilihan" menghargai privasi Anda. Kebijakan Privasi ini menjelaskan bagaimana kami menangani informasi Anda saat Anda menggunakan layanan kami.
@@ -21,11 +21,13 @@ export default function PrivasiPage() {
 
           <h2 className="font-bold mt-8 mb-4 text-2xl">Informasi yang Kami Kumpulkan</h2>
           <p>
-            "Ayat Pilihan" adalah aplikasi yang sangat sederhana. Kami **tidak** mengumpulkan informasi identitas pribadi apa pun dari Anda, seperti nama, alamat email, atau nomor telepon.
+            "Ayat Pilihan" adalah aplikasi yang sangat sederhana. Kami <strong>tidak</strong> meminta informasi identitas pribadi apa pun dari Anda, seperti nama, alamat email, atau nomor telepon.
           </p>
           <ul className="list-disc list-inside space-y-2">
-            <li><strong>Data Analitik Anonim:</strong> Kami menggunakan Vercel Analytics untuk mengumpulkan data anonim tentang penggunaan website, seperti jumlah pengunjung, halaman yang dilihat, dan asal negara. Data ini tidak dapat digunakan untuk mengidentifikasi Anda secara pribadi dan hanya digunakan untuk meningkatkan layanan kami.</li>
-            <li><strong>Penyimpanan Lokal (localStorage):</strong> Kami menggunakan penyimpanan lokal di browser Anda hanya untuk menyimpan satu informasi: apakah Anda sudah melihat jendela tutorial atau belum (`hasSeenTutorial`). Ini bertujuan agar Anda tidak melihat jendela yang sama berulang kali.</li>
+            <li><strong>Data Analitik Anonim:</strong> Kami menggunakan Google Analytics untuk mengumpulkan data anonim tentang penggunaan website, seperti jumlah pengunjung, halaman yang dilihat, dan asal negara. Data ini tidak dapat digunakan untuk mengidentifikasi Anda secara pribadi dan hanya digunakan untuk meningkatkan layanan kami.</li>
+            <li><strong>Penyimpanan Lokal (localStorage):</strong> Jurnal ayatmu, catatan renungan, dan jumlah ayat yang dibuka hari ini disimpan hanya di browser perangkatmu. Data ini tidak dikirim ke server kami dan hilang bila kamu menghapus data browser.</li>
+            <li><strong>Tulisan di halaman awal:</strong> Apa yang kamu tulis di kolom &quot;Ceritain sedikit&quot; tidak disimpan dan tidak dikirim ke mana pun, kecuali kamu sendiri memilih mengirimnya sebagai cerita.</li>
+            <li><strong>Cerita yang kamu kirim:</strong> Bila kamu menekan &quot;Kirim ceritaku&quot;, cerita itu, ayat terkait, dan pilihan izinmu (anonim / boleh dibagikan) dikirim ke kami. Cerita hanya kami bagikan di Instagram @ayatpilihan.id bila kamu mencentang izinnya, dan nama, nomor, serta detail pribadi kami hapus terlebih dahulu.</li>
           </ul>
 
           <h2 className="font-bold mt-8 mb-4 text-2xl">Penggunaan Data</h2>
@@ -40,7 +42,7 @@ export default function PrivasiPage() {
         </div>
 
         <div className="text-center mt-10">
-          <Link href="/" className="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors no-underline">
+          <Link href="/" className="btn btn-paper">
             Kembali ke Halaman Utama
           </Link>
         </div>

@@ -1,35 +1,114 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 
+/* Desain C: "Jurnal tangan" */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #F4EFE6;
+  --card: #FFFDF8;
+  --ink: #1F1B16;
+  --muted: #5E574C;
+  --line: #D9CFBE;
+  --line-soft: #E2D9C8;
+  --sage: #2D6A4F;
+  --sage-soft: #E3EDE3;
+  --marker: #F7E07A;
+  --margin-red: #E8A598;
+
+  --font-serif: 'Fraunces Variable', Georgia, serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-hand: 'Caveat Variable', cursive;
+  --font-quran: 'Amiri', 'Traditional Arabic', serif;
 }
+
+html { background: var(--paper); }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(80, 60, 30, 0.07) 1px, transparent 1px);
+  background-size: 5px 5px;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* KELAS CUSTOM ANDA KITA PERTAHANKAN */
-.solid-arabic-text {
-  color: #1F2937 !important;
-}
-.solid-nav-button {
-  background-color: #E5E7EB !important;
-  color: #1F2937 !important;
-}
-.solid-nav-button:hover {
-  background-color: #D1D5DB !important;
-}
-.solid-nav-button:disabled {
-  opacity: 0.5 !important;
-  cursor: not-allowed !important;
+a { color: inherit; }
+
+.font-serif { font-family: var(--font-serif); }
+.font-hand { font-family: var(--font-hand); }
+.font-quran, .font-traditional-arabic { font-family: var(--font-quran); }
+
+/* Stabilo kuning */
+.mark {
+  background: linear-gradient(100deg, transparent 1%, var(--marker) 2%, var(--marker) 97%, transparent 99%);
+  background-size: 100% 40%;
+  background-position: 0 90%;
+  background-repeat: no-repeat;
 }
 
-/* HAPUS SEMUA STYLING `footer` DARI SINI */
-/* Karena semua styling footer sekarang diurus oleh Tailwind Class di layout.tsx */
+/* Kertas bergaris */
+.ruled {
+  background-image: repeating-linear-gradient(transparent 0 31px, #D8CDB8 31px 32px);
+  line-height: 32px;
+  font-family: var(--font-hand);
+  font-size: 22px;
+}
+.ruled::placeholder { color: #8A8174; }
 
-.font-traditional-arabic, .font-quran {
-  font-family: var(--font-quran), 'Traditional Arabic', serif;
+.section-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* Tombol bergaya tinta: kotak, garis tebal, bayangan tegas */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  user-select: none;
+}
+.btn:active:not(:disabled) { transform: translate(2px, 2px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn:focus-visible { outline: 3px solid var(--sage); outline-offset: 3px; }
+
+.btn-ink { background: var(--ink); color: var(--card); box-shadow: 4px 4px 0 var(--sage); min-height: 56px; font-size: 16px; }
+.btn-ink:active:not(:disabled) { box-shadow: 2px 2px 0 var(--sage); }
+.btn-paper { background: var(--card); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.btn-paper:active:not(:disabled) { box-shadow: 1px 1px 0 var(--ink); }
+.btn-marker { background: var(--marker); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+.btn-marker:active:not(:disabled) { box-shadow: 1px 1px 0 var(--ink); }
+
+.card-note {
+  background: var(--card);
+  border: 1px solid var(--line-soft);
+  border-radius: 4px;
+  box-shadow: 2px 3px 0 var(--line-soft);
+}
+.card-ink {
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 5px 5px 0 var(--marker);
+}
+
+.row-dashed { border-bottom: 1px dashed #CFC4B0; }
+
+/* Lingkaran napas */
+.breath-ring { transition: transform 4s ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+  .breath-ring { transition: none; }
+  .btn { transition: none; }
 }
