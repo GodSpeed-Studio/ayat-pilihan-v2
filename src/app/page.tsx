@@ -1,86 +1,194 @@
 'use client';
 
-import { useState, useRef, useEffect, useCallback } from 'react';
-import * as htmlToImage from 'html-to-image';
-import QuoteCard from './QuoteCard';
-import { surahList } from './surahData';
-import toast from 'react-hot-toast';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import * as htmlToImage from 'html-to-image';
+import toast from 'react-hot-toast';
+import QuoteCard from './QuoteCard';
+import type { Verse } from './types';
+import { fetchVerse, MOODS, TOTAL_AYAT, type Mood } from '../lib/quran';
+import { addEntry, countOpen, latestNoteFor, opensToday } from '../lib/jurnal';
+import Jeda from './components/Jeda';
+import AyatView from './components/AyatView';
+import KenaView from './components/KenaView';
+import BelumView from './components/BelumView';
+import { IconBookmark, IconBox, IconCheck, IconHeart, Wordmark } from './components/ui';
 
-type Verse = { verse_key: string; text_uthmani: string; translation: string; audioUrl: string | null; chapterName: string; };
-const getIndonesianSurahName = (surahNumber: number): string => { const surah = surahList.find(s => s.number === surahNumber); return surah ? surah.name : 'Unknown Surah'; };
+type Step = 'home' | 'jeda' | 'ayat' | 'kena' | 'belum';
+
+const hariIni = () => new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
 
 export default function HomePage() {
+  const [step, setStep] = useState<Step>('home');
+  const [mood, setMood] = useState<Mood | null>(null);
+  const [curhat, setCurhat] = useState('');
   const [verse, setVerse] = useState<Verse | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isNavigating, setIsNavigating] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isAudioLoading, setIsAudioLoading] = useState(false);
-  const [currentVerseNumber, setCurrentVerseNumber] = useState<number | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [navigating, setNavigating] = useState(false);
+  const [opens, setOpens] = useState(0);
+  const [focus, setFocus] = useState<'konteks' | 'tema' | null>(null);
+  const [today, setToday] = useState('');
+  const [shareNote, setShareNote] = useState<string | undefined>();
   const quoteCardRef = useRef<HTMLDivElement>(null);
 
-  // ... (Semua logika fungsi Anda tidak perlu diubah) ...
-  useEffect(() => { const openInExternalBrowser = () => { const currentUrl = window.location.protocol + "//" + window.location.host + window.location.pathname; const intentUrl = `intent://${currentUrl.replace(/https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end`; window.location.href = intentUrl; }; const isInstagramBrowser = /Instagram|FBAV/i.test(navigator.userAgent); if (isInstagramBrowser) { const timer = setTimeout(() => { openInExternalBrowser(); }, 500); return () => clearTimeout(timer); } }, []);
-  const fetchSpecificVerse = async (verseNumber: number) => { if (verseNumber < 1 || verseNumber > 6236) return; setIsNavigating(true); if(audioRef.current) audioRef.current.pause(); setIsPlaying(false); setIsAudioLoading(false); try { const response = await fetch(`https://api.alquran.cloud/v1/ayah/${verseNumber}/editions/quran-uthmani,id.indonesian,ar.alafasy`); const data = await response.json(); if (data.code === 200) { const arabicData = data.data[0]; const translationData = data.data[1]; const audioData = data.data[2]; setVerse({ verse_key: `${arabicData.surah.number}:${arabicData.numberInSurah}`, text_uthmani: arabicData.text, translation: translationData.text, audioUrl: audioData.audio, chapterName: getIndonesianSurahName(arabicData.surah.number), }); setCurrentVerseNumber(verseNumber); } else { throw new Error(data.status); } } catch (error) { console.error("TERJADI ERROR:", error); toast.error("Gagal mengambil data ayat."); } setIsNavigating(false); };
-  const fetchRandomVerse = async () => { setIsLoading(true); const randomVerseNumber = Math.floor(Math.random() * 6236) + 1; await fetchSpecificVerse(randomVerseNumber); setIsLoading(false); };
-  const handleShare = useCallback(async () => { if (quoteCardRef.current === null) { return; } const shareToast = toast.loading('Mempersiapkan gambar...'); try { const dataUrl = await htmlToImage.toPng(quoteCardRef.current, { pixelRatio: 2 }); if (navigator.share) { const response = await fetch(dataUrl); const blob = await response.blob(); const file = new File([blob], `ayat-pilihan-${verse?.verse_key.replace(':', '_')}.png`, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ title: `Ayat Pilihan: ${verse?.chapterName} ${verse?.verse_key}`, text: `"${verse?.translation}" (Q.S. ${verse?.chapterName}: ${verse?.verse_key}) - Dibagikan dari Ayat Pilihan`, files: [file], }); toast.success('Berhasil dibagikan!', { id: shareToast }); return; } } const link = document.createElement('a'); link.download = `ayat-pilihan-${verse?.verse_key.replace(':', '_')}.png`; link.href = dataUrl; link.click(); toast.success('Gambar berhasil diunduh!', { id: shareToast }); } catch (err) { if (err instanceof Error && err.name === 'AbortError') { toast.dismiss(shareToast); } else { toast.error('Gagal membagikan gambar.', { id: shareToast }); } } }, [verse]);
-  const handlePrevious = () => { if (currentVerseNumber && currentVerseNumber > 1) fetchSpecificVerse(currentVerseNumber - 1); };
-  const handleNext = () => { if (currentVerseNumber && currentVerseNumber < 6236) fetchSpecificVerse(currentVerseNumber + 1); };
-  const handlePlayPause = () => { if (isPlaying) { audioRef.current?.pause(); } else { setIsAudioLoading(true); audioRef.current?.play(); } };
-  useEffect(() => { const audio = audioRef.current; if (audio) { const handlePlay = () => { setIsPlaying(true); setIsAudioLoading(false); }; const handlePause = () => setIsPlaying(false); const handleWaiting = () => setIsAudioLoading(true); audio.addEventListener('playing', handlePlay); audio.addEventListener('pause', handlePause); audio.addEventListener('ended', handlePause); audio.addEventListener('waiting', handleWaiting); return () => { audio.removeEventListener('playing', handlePlay); audio.removeEventListener('pause', handlePause); audio.removeEventListener('ended', handlePause); audio.removeEventListener('waiting', handleWaiting); }; } }, [verse]);
+  useEffect(() => { setOpens(opensToday()); setToday(hariIni()); }, []);
+
+  // Buka di browser luar bila dibuka dari in-app browser Instagram/Facebook (Android)
+  useEffect(() => {
+    const isInApp = /Instagram|FBAV/i.test(navigator.userAgent);
+    if (!isInApp || !/Android/i.test(navigator.userAgent)) return;
+    const timer = setTimeout(() => {
+      const url = window.location.host + window.location.pathname;
+      window.location.href = `intent://${url}#Intent;scheme=https;package=com.android.chrome;end`;
+    }, 500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  useEffect(() => { window.scrollTo({ top: 0 }); }, [step]);
+
+  const go = async (ref: number | string, random = false) => {
+    if (typeof ref === 'number' && (ref < 1 || ref > TOTAL_AYAT)) return;
+    if (random) setLoading(true);
+    else setNavigating(true);
+    try {
+      const v = await fetchVerse(ref);
+      setVerse(v);
+      setFocus(null);
+      if (random) { countOpen(); setOpens(opensToday()); }
+      setStep('ayat');
+    } catch {
+      toast.error('Gagal mengambil ayat. Cek koneksimu, lalu coba lagi.');
+    } finally {
+      setLoading(false);
+      setNavigating(false);
+    }
+  };
+  const openRandom = () => go(Math.floor(Math.random() * TOTAL_AYAT) + 1, true);
+
+  const handleShare = useCallback(async () => {
+    if (!quoteCardRef.current || !verse) return;
+    const t = toast.loading('Menyiapkan gambar…');
+    try {
+      setShareNote(latestNoteFor(verse.verse_key));
+      await new Promise((r) => setTimeout(r, 60)); // tunggu kartu ter-render ulang
+      await document.fonts.ready;
+      const dataUrl = await htmlToImage.toPng(quoteCardRef.current, { pixelRatio: 3, cacheBust: true });
+      const name = `ayat-pilihan-${verse.verse_key.replace(':', '_')}.png`;
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: `QS. ${verse.chapterName} ${verse.verse_key}`, text: 'Dibagikan dari ayatpilihan.com' });
+        toast.success('Berhasil dibagikan!', { id: t });
+      } else {
+        const link = document.createElement('a');
+        link.download = name;
+        link.href = dataUrl;
+        link.click();
+        toast.success('Gambar tersimpan. Unggah ke Story-mu, ya!', { id: t });
+      }
+    } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') toast.dismiss(t);
+      else toast.error('Gagal membuat gambar.', { id: t });
+    }
+  }, [verse]);
 
   return (
     <>
-      <div className="absolute -z-10 -left-[9999px]">
-        <QuoteCard ref={quoteCardRef} verse={verse} />
+      {/* kartu Story untuk diekspor, disembunyikan dari layar & pembaca layar */}
+      <div aria-hidden="true" className="pointer-events-none fixed -left-[9999px] top-0">
+        <QuoteCard ref={quoteCardRef} verse={verse} note={shareNote} />
       </div>
 
-      <div className="w-full max-w-2xl mx-auto flex flex-col items-center">
-        {verse && (
-          <>
-            <div className="rounded-xl bg-white p-6 sm:p-8 shadow-lg text-left w-full mb-6">
-              <div className="text-center">
-                <h2 className="text-xl sm:text-2xl font-bold text-gray-800 mb-1">Surah {verse.chapterName}</h2>
-                <p className="mb-4 text-base sm:text-lg font-semibold text-gray-700">{verse.verse_key.replace(':', ' : ')}</p>
-              </div>
-              {verse.audioUrl && <audio ref={audioRef} src={verse.audioUrl} preload="auto" />}
-              <p className="text-3xl sm:text-4xl leading-relaxed text-right dir-rtl mb-6 text-gray-800 font-quran">{verse.text_uthmani}</p>
-              <p className="text-gray-800 text-base">{verse.translation}</p>
-              <div className="mt-6 pt-4 border-t border-gray-200 flex justify-between gap-2">
-                <button onClick={handlePrevious} disabled={isNavigating || !currentVerseNumber || currentVerseNumber <= 1} className="w-full px-3 py-2 text-sm sm:text-base bg-gray-200 hover:bg-gray-300 rounded-lg disabled:opacity-50 text-gray-800">‹ Sebelumnya</button>
-                <button onClick={handleNext} disabled={isNavigating || !currentVerseNumber || currentVerseNumber >= 6236} className="w-full px-3 py-2 text-sm sm:text-base bg-gray-200 hover:bg-gray-300 rounded-lg disabled:opacity-50 text-gray-800">Berikutnya ›</button>
-              </div>
-            </div>
+      {step === 'home' && (
+        <div className="flex min-h-[calc(100dvh-56px)] flex-col">
+          <header className="flex h-12 items-center justify-between">
+            <Wordmark />
+            <nav className="flex gap-1">
+              <Link href="/jurnal" className="flex items-center gap-1.5 px-2 py-2.5 text-sm font-medium no-underline"><IconBookmark size={16} />jurnalku</Link>
+              <Link href="/panduan" className="px-2 py-2.5 text-sm font-medium no-underline">panduan</Link>
+            </nav>
+          </header>
 
-            <div className="w-full max-w-md grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
-              {verse.audioUrl ? (
-                <button onClick={handlePlayPause} disabled={isAudioLoading} className="justify-center rounded-full bg-green-500 px-4 py-3 sm:px-6 text-sm sm:text-base font-semibold text-white transition-all duration-200 hover:bg-green-600 disabled:bg-gray-400 disabled:cursor-wait">
-                  {isAudioLoading ? 'Memuat...' : isPlaying ? '⏹️ Hentikan' : '▶️ Dengarkan'}
+          <p className="font-hand mt-6 min-h-[27px] text-[22px] text-[var(--sage)]">{today}</p>
+          <h1 className="font-serif mt-0.5 text-[38px] font-medium leading-[1.1] tracking-[-0.8px]">
+            Hari ini, hatimu <span className="mark italic">lagi gimana?</span>
+          </h1>
+          <p className="mt-3 text-base leading-[1.55] text-[var(--muted)]">
+            Nggak perlu rapi. Pilih yang paling dekat, tulis sedikit kalau mau, lalu kita jeda sebentar untuk berdoa.
+          </p>
+
+          <fieldset className="mt-6">
+            <legend className="section-label">Yang paling dekat</legend>
+            <div className="mt-2 grid grid-cols-2 gap-x-[18px]">
+              {MOODS.map((m) => (
+                <button key={m} type="button" aria-pressed={mood === m} onClick={() => setMood(mood === m ? null : m)}
+                  className={`row-dashed flex h-[46px] items-center gap-2.5 text-left text-base ${mood === m ? 'font-bold' : ''}`}>
+                  {mood === m ? <IconCheck /> : <IconBox />}{m}
                 </button>
-              ) : (
-                <button disabled className="justify-center rounded-full bg-gray-300 px-4 py-3 sm:px-6 text-sm sm:text-base font-semibold text-gray-500 cursor-not-allowed">Audio -</button>
-              )}
-              <button onClick={handleShare} className="justify-center rounded-full bg-blue-500 px-4 py-3 sm:px-6 text-sm sm:text-base font-semibold text-white transition hover:bg-blue-600">
-                Bagikan ↗️
-              </button>
+              ))}
             </div>
-          </>
-        )}
-        
-        {!verse && !isLoading && (
-          <div className="text-center mb-8 mt-auto sm:mt-0">
-            <h1 className="text-4xl font-bold text-gray-800">Ayat Pilihan</h1>
-            <p className="mt-2 text-lg text-gray-600">Mulailah hari Anda atau temukan petunjuk di setiap momen.</p>
-          </div>
-        )}
+          </fieldset>
 
-        <div className={verse ? "mt-4" : "mt-auto sm:mt-8"}>
-            <button onClick={fetchRandomVerse} disabled={isLoading} className="flex items-center justify-center rounded-lg bg-blue-600 px-8 py-4 text-xl font-semibold text-white shadow-lg transition-all duration-200 hover:scale-105 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-gray-400 disabled:scale-100">
-              {isLoading ? (<> <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 20 20"> <circle className="opacity-25" cx="10" cy="10" r="8" stroke="currentColor" strokeWidth="4"></circle> <path className="opacity-75" fill="currentColor" d="M2 10a8 8 0 018-8v2.5a5.5 5.5 0 00-5.5 5.5H2z"></path> </svg> Mencari... </>) : ('CARI AYAT ACAK')}
-            </button>
+          <div className="relative mt-6">
+            <label htmlFor="tulis" className="section-label">Ceritain sedikit</label>
+            <span className="font-hand absolute -top-2 right-0 rotate-[-3deg] text-[19px] text-[var(--sage)]">nggak kami simpan, janji</span>
+            <textarea id="tulis" value={curhat} onChange={(e) => setCurhat(e.target.value)} rows={4} maxLength={2000}
+              placeholder="Ya Allah, aku lagi…"
+              className="ruled mt-2 h-[132px] w-full resize-none border-0 border-l-2 border-[var(--margin-red)] bg-[var(--card)] pl-3.5 pr-1 pt-1 outline-none" />
+          </div>
+
+          <button type="button" onClick={() => setStep('jeda')} className="btn btn-ink mt-6 w-full">Lanjut, aku siap berdoa</button>
+          <button type="button" onClick={openRandom} disabled={loading} className="mt-3.5 self-center p-2 text-sm font-medium text-[var(--muted)] underline">
+            {loading ? 'membuka ayat…' : 'atau langsung buka ayat'}
+          </button>
+
+          <footer className="mt-auto flex items-end justify-between pt-6 text-[13px] text-[var(--muted)]">
+            <span>Bukan ramalan. <Link href="/privasi" className="underline">privasi</Link></span>
+            <span className="flex items-center gap-3">
+              <Link href="/dukung" className="flex items-center gap-1.5 rounded-lg border-[1.5px] border-[var(--ink)] bg-[var(--marker)] px-2.5 py-2 font-bold text-[var(--ink)] no-underline">
+                <IconHeart />dukung
+              </Link>
+              <Link href="/kontak" className="underline">kontak</Link>
+            </span>
+          </footer>
         </div>
-      </div>
+      )}
+
+      {step === 'jeda' && <Jeda onBack={() => setStep(verse ? 'ayat' : 'home')} onDone={openRandom} loading={loading} />}
+
+      {step === 'ayat' && verse && (
+        <AyatView
+          verse={verse}
+          mood={mood}
+          navigating={navigating}
+          opens={opens}
+          focus={focus}
+          onBack={() => setStep('home')}
+          onGo={(r) => go(r)}
+          onAnother={() => setStep('jeda')}
+          onShare={handleShare}
+          onKena={() => { setFocus(null); setStep('kena'); }}
+          onBelum={() => { setFocus(null); setStep('belum'); }}
+        />
+      )}
+
+      {step === 'kena' && verse && <KenaView verse={verse} mood={mood} prefill={curhat} onBack={() => setStep('ayat')} />}
+
+      {step === 'belum' && verse && (
+        <BelumView
+          verse={verse}
+          mood={mood}
+          opens={opens}
+          onBack={() => setStep('ayat')}
+          onKonteks={() => { setFocus('konteks'); setStep('ayat'); }}
+          onTema={() => { setFocus('tema'); setStep('ayat'); }}
+          onJeda={() => setStep('jeda')}
+          onNanti={() => {
+            addEntry({ verseKey: verse.verse_key, chapterName: verse.chapterName, translation: verse.translation, mood: mood ?? undefined, kind: 'nanti' });
+            toast.success('Disimpan di jurnalmu. Baca lagi nanti, ya.');
+          }}
+        />
+      )}
     </>
   );
 }

@@ -4,14 +4,14 @@ import Link from 'next/link';
 
 export default function PanduanPage() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-gray-50 p-4 sm:p-8">
-      <div className="max-w-2xl w-full bg-white rounded-lg shadow-xl p-6 sm:p-10 text-left">
+    <main className="flex flex-col pt-4">
+      <div className="card-note w-full p-6 text-left">
         
-        <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 text-center mb-6">
+        <h1 className="font-serif text-[32px] font-medium leading-tight tracking-[-0.5px] text-center mb-6">
           Panduan & Niat Penggunaan
         </h1>
 
-        <div className="prose prose-lg max-w-none text-gray-700">
+        <div className="prose max-w-none text-[#3d372f] prose-headings:font-serif prose-headings:font-medium prose-strong:text-[#1F1B16]">
           {/* PARAGRAF BARU YANG SUDAH DIREVISI */}
           <p className="italic text-center">
             "Di setiap momen kehidupan—baik saat hati lapang penuh syukur maupun saat sempit dirundung duka—Al-Qur'an adalah petunjuk dan solusi abadi. Ia adalah tempat kita 'bertanya', bercermin, dan menemukan kembali arah. 'Ayat Pilihan' hadir sebagai jembatan sederhana untuk memulai percakapan itu. Dengan membuka satu halaman secara acak, semoga Anda menemukan penegasan, pengingat, atau hikmah yang paling Anda butuhkan saat ini."
@@ -35,7 +35,7 @@ export default function PanduanPage() {
         </div>
 
         <div className="text-center mt-10">
-          <Link href="/" className="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-blue-700 transition-colors no-underline">
+          <Link href="/" className="btn btn-paper">
             Kembali ke Halaman Utama
           </Link>
         </div>
