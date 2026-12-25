@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     waktu: new Date().toISOString(),
     cerita,
     bagian: str(body.bagian, 300),
-    ayat: str(body.verseKey, 10),
+    ayat: `QS ${str(body.verseKey, 10)}`, // awalan "QS" agar Google Sheets tidak membacanya sebagai jam
     perasaan: str(body.mood, 30),
     anonim: body.anonim !== false,
     bolehDibagikanIG: body.bolehIG === true,
