@@ -21,7 +21,7 @@ export default function DukungPage() {
       </p>
 
       <div className="mt-10">
-        <DonasiCard title="Bantu Ayat Pilihan tetap gratis" />
+        <DonasiCard title="Bantu Ayat Pilihan tetap gratis" skippable={false} />
       </div>
 
       <p className="font-serif mt-8 text-[17px] leading-[1.55]">

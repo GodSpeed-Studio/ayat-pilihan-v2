@@ -12,9 +12,19 @@ const TARGET = Number(process.env.NEXT_PUBLIC_DONASI_TARGET ?? 0);
 const rupiah = (n: number) => 'Rp' + n.toLocaleString('id-ID');
 const NOMINAL = [10000, 25000, 50000];
 
-export default function DonasiCard({ title = 'Bantu ayat ini sampai ke hati yang lain' }: { title?: string }) {
+export default function DonasiCard({ title = 'Bantu ayat ini sampai ke hati yang lain', skippable = true }: { title?: string; skippable?: boolean }) {
   const [pick, setPick] = useState<number | null>(25000);
+  const [skipped, setSkipped] = useState(false);
   const pct = TARGET > 0 ? Math.min(100, Math.round((TERKUMPUL / TARGET) * 100)) : 0;
+
+  if (skipped) {
+    return (
+      <div className="flex items-center justify-between gap-3 border-t border-dashed border-[#CFC4B0] pt-4 text-sm text-[var(--muted)]">
+        <span className="font-hand text-[21px] text-[var(--sage)]">nggak apa-apa, doakan kami ya</span>
+        <button type="button" onClick={() => setSkipped(false)} className="p-1.5 text-[13px] underline">dukung kapan-kapan</button>
+      </div>
+    );
+  }
 
   return (
     <section className="card-ink relative px-[18px] pb-[18px] pt-5" aria-labelledby="donasi-judul">
@@ -54,6 +64,11 @@ export default function DonasiCard({ title = 'Bantu ayat ini sampai ke hati yang
         QRIS, e-wallet & transfer tersedia di Saweria. Atau lewat{' '}
         <a href={TRAKTEER} target="_blank" rel="noopener noreferrer" className="font-bold underline">Trakteer</a>.
       </p>
+      {skippable && (
+        <button type="button" onClick={() => setSkipped(true)} className="btn btn-paper mt-3 w-full !min-h-11 !text-sm">
+          Lewati, nggak sekarang
+        </button>
+      )}
     </section>
   );
 }

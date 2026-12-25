@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 
 /**
  * Menerima cerita pengguna lalu meneruskannya ke webhook (mis. Google Apps Script
- * yang menulis ke Google Sheet). Atur CERITA_WEBHOOK_URL di Vercel.
+ * yang menulis ke Google Sheet). Atur CERITA_WEBHOOK_URL dan CERITA_WEBHOOK_SECRET di Vercel.
  */
 export async function POST(req: Request) {
   const url = process.env.CERITA_WEBHOOK_URL;
@@ -20,6 +20,7 @@ export async function POST(req: Request) {
   if (!cerita) return NextResponse.json({ ok: false }, { status: 400 });
 
   const payload = {
+    secret: process.env.CERITA_WEBHOOK_SECRET ?? '',
     waktu: new Date().toISOString(),
     cerita,
     bagian: str(body.bagian, 300),
@@ -30,8 +31,9 @@ export async function POST(req: Request) {
   };
 
   try {
-    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    if (!res.ok) throw new Error(String(res.status));
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), redirect: 'follow' });
+    const text = await res.text();
+    if (!res.ok || !text.includes('ok')) throw new Error(String(res.status));
     return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ ok: false }, { status: 502 });

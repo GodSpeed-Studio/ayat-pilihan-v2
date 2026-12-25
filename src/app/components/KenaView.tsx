@@ -94,6 +94,7 @@ export default function KenaView({ verse, mood, prefill, onBack }: { verse: Vers
       <div className="mt-9">
         <DonasiCard />
       </div>
+      <button type="button" onClick={onBack} className="mt-6 self-center p-2 text-sm text-[var(--muted)] underline">kembali ke ayat</button>
     </div>
   );
 }
