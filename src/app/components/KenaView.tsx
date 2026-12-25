@@ -8,6 +8,7 @@ import type { Mood } from '../../lib/quran';
 import { addEntry } from '../../lib/jurnal';
 import DonasiCard from './DonasiCard';
 import { TopBar } from './ui';
+import { track } from '../../lib/track';
 
 export default function KenaView({ verse, mood, prefill, onBack }: { verse: Verse; mood: Mood | null; prefill: string; onBack: () => void }) {
   const [cerita, setCerita] = useState(prefill);
@@ -31,6 +32,7 @@ export default function KenaView({ verse, mood, prefill, onBack }: { verse: Vers
       });
       simpanLokal();
       if (!res.ok) throw new Error(String(res.status));
+      track('kirim_cerita', { ayat: verse.verse_key, anonim, boleh_ig: bolehIG });
       setSent(true);
       toast.success('Terima kasih, ceritamu sudah terkirim.');
     } catch {

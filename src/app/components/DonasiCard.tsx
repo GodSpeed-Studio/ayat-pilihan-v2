@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { track } from '../../lib/track';
 
 const SAWERIA = 'https://saweria.co/ayatpilihan';
 const TRAKTEER = 'https://trakteer.id/ayatpilihan';
@@ -50,22 +51,22 @@ export default function DonasiCard({ title = 'Bantu ayat ini sampai ke hati yang
             key={n}
             type="button"
             aria-pressed={pick === n}
-            onClick={() => setPick(n)}
+            onClick={() => { setPick(n); track('pilih_nominal_donasi', { nominal: n }); }}
             className={`h-11 rounded-lg border-[var(--ink)] text-sm font-bold ${pick === n ? 'border-2 bg-[var(--marker)]' : 'border-[1.5px] bg-[var(--card)]'}`}
           >
             {n / 1000}rb
           </button>
         ))}
       </div>
-      <a href={SAWERIA} target="_blank" rel="noopener noreferrer" className="btn btn-ink mt-3.5 w-full !min-h-[52px] !text-[15px]">
+      <a href={SAWERIA} target="_blank" rel="noopener noreferrer" onClick={() => track('klik_donasi', { platform: 'saweria', nominal: pick ?? 0 })} className="btn btn-ink mt-3.5 w-full !min-h-[52px] !text-[15px]">
         Dukung {pick ? rupiah(pick) : ''} lewat Saweria
       </a>
       <p className="mt-2.5 text-center text-xs text-[var(--muted)]">
         QRIS, e-wallet & transfer tersedia di Saweria. Atau lewat{' '}
-        <a href={TRAKTEER} target="_blank" rel="noopener noreferrer" className="font-bold underline">Trakteer</a>.
+        <a href={TRAKTEER} target="_blank" rel="noopener noreferrer" onClick={() => track('klik_donasi', { platform: 'trakteer' })} className="font-bold underline">Trakteer</a>.
       </p>
       {skippable && (
-        <button type="button" onClick={() => setSkipped(true)} className="btn btn-paper mt-3 w-full !min-h-11 !text-sm">
+        <button type="button" onClick={() => { track('lewati_donasi'); setSkipped(true); }} className="btn btn-paper mt-3 w-full !min-h-11 !text-sm">
           Lewati, nggak sekarang
         </button>
       )}

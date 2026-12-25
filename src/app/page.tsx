@@ -13,6 +13,7 @@ import AyatView from './components/AyatView';
 import KenaView from './components/KenaView';
 import BelumView from './components/BelumView';
 import { IconBookmark, IconBox, IconCheck, IconHeart, Wordmark } from './components/ui';
+import { track } from '../lib/track';
 
 type Step = 'home' | 'jeda' | 'ayat' | 'kena' | 'belum';
 
@@ -55,6 +56,7 @@ export default function HomePage() {
       setVerse(v);
       setFocus(null);
       if (random) { countOpen(); setOpens(opensToday()); }
+      track(random ? 'buka_ayat_acak' : 'buka_ayat', { ayat: v.verse_key, surah: v.chapterName, perasaan: mood ?? 'tidak dipilih' });
       setStep('ayat');
     } catch {
       toast.error('Gagal mengambil ayat. Cek koneksimu, lalu coba lagi.');
@@ -67,6 +69,7 @@ export default function HomePage() {
 
   const handleShare = useCallback(async () => {
     if (!quoteCardRef.current || !verse) return;
+    track('bagikan_story', { ayat: verse.verse_key });
     const t = toast.loading('Menyiapkan gambar…');
     try {
       setShareNote(latestNoteFor(verse.verse_key));
@@ -121,7 +124,7 @@ export default function HomePage() {
             <legend className="section-label">Yang paling dekat</legend>
             <div className="mt-2 grid grid-cols-2 gap-x-[18px]">
               {MOODS.map((m) => (
-                <button key={m} type="button" aria-pressed={mood === m} onClick={() => setMood(mood === m ? null : m)}
+                <button key={m} type="button" aria-pressed={mood === m} onClick={() => { setMood(mood === m ? null : m); if (mood !== m) track('pilih_perasaan', { perasaan: m }); }}
                   className={`row-dashed flex h-[46px] items-center gap-2.5 text-left text-base ${mood === m ? 'font-bold' : ''}`}>
                   {mood === m ? <IconCheck /> : <IconBox />}{m}
                 </button>
@@ -137,7 +140,7 @@ export default function HomePage() {
               className="ruled mt-2 h-[132px] w-full resize-none border-0 border-l-2 border-[var(--margin-red)] bg-[var(--card)] pl-3.5 pr-1 pt-1 outline-none" />
           </div>
 
-          <button type="button" onClick={() => setStep('jeda')} className="btn btn-ink mt-6 w-full">Lanjut, aku siap berdoa</button>
+          <button type="button" onClick={() => { track('mulai_jeda', { perasaan: mood ?? 'tidak dipilih', tulis_curhat: curhat.trim().length > 0 }); setStep('jeda'); }} className="btn btn-ink mt-6 w-full">Lanjut, aku siap berdoa</button>
           <button type="button" onClick={openRandom} disabled={loading} className="mt-3.5 self-center p-2 text-sm font-medium text-[var(--muted)] underline">
             {loading ? 'membuka ayat…' : 'atau langsung buka ayat'}
           </button>
@@ -167,8 +170,8 @@ export default function HomePage() {
           onGo={(r) => go(r)}
           onAnother={() => setStep('jeda')}
           onShare={handleShare}
-          onKena={() => { setFocus(null); setStep('kena'); }}
-          onBelum={() => { setFocus(null); setStep('belum'); }}
+          onKena={() => { track('kena_di_hati', { ayat: verse.verse_key, perasaan: mood ?? 'tidak dipilih' }); setFocus(null); setStep('kena'); }}
+          onBelum={() => { track('belum_cocok', { ayat: verse.verse_key, perasaan: mood ?? 'tidak dipilih' }); setFocus(null); setStep('belum'); }}
         />
       )}
 
@@ -180,10 +183,11 @@ export default function HomePage() {
           mood={mood}
           opens={opens}
           onBack={() => setStep('ayat')}
-          onKonteks={() => { setFocus('konteks'); setStep('ayat'); }}
-          onTema={() => { setFocus('tema'); setStep('ayat'); }}
-          onJeda={() => setStep('jeda')}
+          onKonteks={() => { track('belum_cocok_pilihan', { pilihan: 'konteks' }); setFocus('konteks'); setStep('ayat'); }}
+          onTema={() => { track('belum_cocok_pilihan', { pilihan: 'ayat_tema' }); setFocus('tema'); setStep('ayat'); }}
+          onJeda={() => { track('belum_cocok_pilihan', { pilihan: 'jeda_lagi' }); setStep('jeda'); }}
           onNanti={() => {
+            track('belum_cocok_pilihan', { pilihan: 'simpan_nanti' });
             addEntry({ verseKey: verse.verse_key, chapterName: verse.chapterName, translation: verse.translation, mood: mood ?? undefined, kind: 'nanti' });
             toast.success('Disimpan di jurnalmu. Baca lagi nanti, ya.');
           }}

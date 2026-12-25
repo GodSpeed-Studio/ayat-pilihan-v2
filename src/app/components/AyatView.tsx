@@ -6,6 +6,7 @@ import type { Verse } from '../types';
 import { fetchEdition, fetchWords, THEME_VERSES, TOTAL_AYAT, type Mood, type VerseText, type Word } from '../../lib/quran';
 import { addEntry, DAILY_LIMIT } from '../../lib/jurnal';
 import { IconBookmark, IconNext, IconPlay, IconPrev, IconShare, IconStop, TopBar } from './ui';
+import { track } from '../../lib/track';
 
 type Props = {
   verse: Verse;
@@ -80,10 +81,11 @@ export default function AyatView(p: Props) {
 
   const playPause = () => {
     if (playing) audioRef.current?.pause();
-    else { setAudioLoading(true); audioRef.current?.play().catch(() => { setAudioLoading(false); toast.error('Audio gagal diputar.'); }); }
+    else { track('putar_murottal', { ayat: verse.verse_key }); setAudioLoading(true); audioRef.current?.play().catch(() => { setAudioLoading(false); toast.error('Audio gagal diputar.'); }); }
   };
 
   function toggle(which: 'prev' | 'next' | 'tafsir') {
+    if (open !== which) track('buka_konteks', { jenis: which, ayat: verse.verse_key });
     setOpen((o) => (o === which ? null : which));
     if (konteks[which]) return;
     const ref = which === 'prev' ? verse.number - 1 : which === 'next' ? verse.number + 1 : verse.number;
@@ -95,6 +97,7 @@ export default function AyatView(p: Props) {
 
   const save = (kind: 'renungan' | 'nanti', text?: string) => {
     addEntry({ verseKey: verse.verse_key, chapterName: verse.chapterName, translation: verse.translation, mood: p.mood ?? undefined, note: text, kind });
+    track('simpan_jurnal', { jenis: kind, ayat: verse.verse_key });
     toast.success(kind === 'nanti' ? 'Disimpan. Buka lagi di jurnalmu.' : 'Tersimpan di jurnalmu.');
   };
 
